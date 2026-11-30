@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Instalar .NET 8
         uses: actions/setup-dotnet@v4
@@ -64,6 +66,8 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Instalar .NET 10
         uses: actions/setup-dotnet@v4

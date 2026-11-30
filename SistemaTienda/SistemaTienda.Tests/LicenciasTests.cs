@@ -195,7 +195,8 @@ public sealed class LicenciasTests
         });
 
         var servicio = Servicio(bd, publica);
-        Assert.True(servicio.ImportarContenido(contenido).IsSuccess);
+        var importacion = servicio.ImportarContenido(contenido);
+        Assert.True(importacion.IsSuccess, importacion.Message);
 
         var estado = servicio.ObtenerEstado();
         Assert.Equal(NivelLicencia.Licencia, estado.Nivel);
@@ -236,4 +237,34 @@ public sealed class LicenciasTests
         Assert.True(resultado.IsError);
         Assert.Contains("POSale", resultado.Message);
     }
+
+    [Fact]
+    public void Leer_FormatoAnteriorConFirma_SeAcepta()
+    {
+        var (llave, publica) = CrearLlave();
+        var payload = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+        {
+            version = 1,
+            producto = "POSale",
+            cliente = "Cliente anterior",
+            licenciaId = "POS-OLD",
+            emitida = DateTime.Today,
+            tipo = "Perpetua",
+            cajas = 1,
+            soporteHasta = DateTime.Today.AddYears(1),
+            notas = ""
+        }, Opciones));
+        var firma = llave.SignData(payload, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+        var contenido = JsonSerializer.Serialize(new LicenciaArchivo
+        {
+            Payload = Convert.ToBase64String(payload),
+            Firma = Convert.ToBase64String(firma)
+        }, Opciones);
+
+        Assert.True(LicenciaFirma.LeerYVerificar(contenido, publica,
+            out var licencia, out var error), error);
+        Assert.Equal("POS-OLD", licencia.LicenciaId);
+        Assert.Equal(DateTime.Today.AddYears(1).Date, licencia.SoporteHasta!.Value.Date);
+    }
+
 }
