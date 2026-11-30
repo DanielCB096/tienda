@@ -41,7 +41,12 @@ public static class MauiProgram
 		builder.Services.AddSingleton<PaqueteSoporteService>();
 		builder.Services.AddSingleton<BitacoraService>();
 		builder.Services.AddSingleton<LicenciaService>();
-        builder.Services.AddSingleton<SaludService>();
+        builder.Services.AddSingleton(provider => new SaludService(
+            provider.GetRequiredService<DatabaseTools>(),
+            provider.GetRequiredService<LicenciaService>(),
+            OperatingSystem.IsWindows()
+                ? SistemaMaestro.Core.Health.HealthPublisher.DefaultDirectory
+                : Path.Combine(FileSystem.AppDataDirectory, "panel")));
 		builder.Services.AddSingleton<SesionApp>();
 		builder.Services.AddSingleton<NavegacionApp>();
 		builder.Services.AddSingleton<BloqueoSesion>();

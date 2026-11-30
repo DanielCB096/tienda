@@ -15,7 +15,8 @@ public sealed class SaludServiceTests
         licencia.Iniciar();
         RespaldoLocal.Crear(bd.Ruta, bd.Db.DirectorioRespaldos, "prueba");
 
-        var servicio = new SaludService(bd.Db, licencia);
+        var publicado = Path.Combine(Path.GetDirectoryName(bd.Ruta) ?? ".", "panel-" + Guid.NewGuid().ToString("N"));
+        var servicio = new SaludService(bd.Db, licencia, publicado);
         var reporte = servicio.Escribir();
 
         Assert.True(File.Exists(servicio.RutaReporte));
@@ -25,6 +26,7 @@ public sealed class SaludServiceTests
         Assert.NotNull(reporte.LastBackup);
         Assert.Equal(64, reporte.LastBackup!.Sha256.Length);
         Assert.True(reporte.LastBackup.Verified);
+        Assert.True(File.Exists(Path.Combine(publicado, "posale.json")));
 
         var leido = HealthCodec.ReadFile(servicio.RutaReporte);
         Assert.True(leido.IsValid, leido.Error);

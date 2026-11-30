@@ -6,17 +6,20 @@ namespace SistemaTienda.Application.Services;
 
 /// <summary>
 /// Escribe health.json junto a la base con producto, esquema, licencia y último
-/// respaldo. Es el contrato que leerán soporte y el futuro panel del dueño.
+/// respaldo. Si se indica carpeta de publicación, también deja una copia en la
+/// carpeta común que lee el panel del dueño.
 /// </summary>
 public sealed class SaludService
 {
     private readonly DatabaseTools _db;
     private readonly LicenciaService _licencia;
+    private readonly string _publishDirectory;
 
-    public SaludService(DatabaseTools db, LicenciaService licencia)
+    public SaludService(DatabaseTools db, LicenciaService licencia, string publishDirectory = "")
     {
         _db = db;
         _licencia = licencia;
+        _publishDirectory = publishDirectory ?? string.Empty;
     }
 
     public string RutaReporte =>
@@ -70,6 +73,12 @@ public sealed class SaludService
         var directorio = Path.GetDirectoryName(Path.GetFullPath(RutaReporte));
         if (!string.IsNullOrWhiteSpace(directorio)) Directory.CreateDirectory(directorio);
         File.WriteAllText(RutaReporte, HealthCodec.Create(report));
+
+        if (!string.IsNullOrWhiteSpace(_publishDirectory))
+        {
+            HealthPublisher.Publish(report, _publishDirectory);
+        }
+
         return report;
     }
 }
