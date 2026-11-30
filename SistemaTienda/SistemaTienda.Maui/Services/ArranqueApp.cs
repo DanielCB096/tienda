@@ -13,13 +13,15 @@ public sealed class ArranqueApp
     private readonly DatabaseTools _db;
     private readonly IServiceProvider _services;
     private readonly Application.Services.LicenciaService _licencia;
+    private readonly Application.Services.SaludService _salud;
 
     public ArranqueApp(DatabaseTools db, IServiceProvider services,
-        Application.Services.LicenciaService licencia)
+        Application.Services.LicenciaService licencia, Application.Services.SaludService salud)
     {
         _db = db;
         _services = services;
         _licencia = licencia;
+        _salud = salud;
     }
 
     public Page CrearPaginaInicial()
@@ -28,6 +30,7 @@ public sealed class ArranqueApp
         {
             _db.InicializarBaseDeDatos();
             _licencia.Iniciar();
+            try { _salud.Escribir(); } catch { /* el reporte no debe impedir arrancar */ }
             return _db.ContarUsuarios() == 0
                 ? _services.GetRequiredService<ConfiguracionInicialPage>()
                 : _services.GetRequiredService<LoginPage>();

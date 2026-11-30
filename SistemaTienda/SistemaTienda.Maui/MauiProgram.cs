@@ -41,6 +41,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<PaqueteSoporteService>();
 		builder.Services.AddSingleton<BitacoraService>();
 		builder.Services.AddSingleton<LicenciaService>();
+        builder.Services.AddSingleton<SaludService>();
 		builder.Services.AddSingleton<SesionApp>();
 		builder.Services.AddSingleton<NavegacionApp>();
 		builder.Services.AddSingleton<BloqueoSesion>();
