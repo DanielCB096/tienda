@@ -169,7 +169,8 @@
                        HeightRequest="22"
                        Aspect="AspectFit"
                        VerticalOptions="Center" />
-                <Label Text="POSale 0.1 · 100 % local, sin conexión a internet."
+                <Label x:Name="VersionLabel"
+                       Text="POSale"
                        Style="{StaticResource TextoNota}"
                        VerticalOptions="Center" />
             </HorizontalStackLayout>

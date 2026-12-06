@@ -266,8 +266,10 @@ public partial class ReportesPage : ContentPage
         try
         {
             var nombre = $"reporte-utilidad-{DateTime.Now:yyyyMMdd-HHmmss}.csv";
-            await ExportacionCsvApp.CompartirAsync(
+            var destino = await ExportacionCsvApp.ExportarAsync(
                 nombre, ExportadorCsv.ReporteUtilidad(_reporteActual));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {
@@ -293,8 +295,10 @@ public partial class ReportesPage : ContentPage
         {
             var nombre = $"reporte-utilidad-{DateTime.Now:yyyyMMdd-HHmmss}.pdf";
             var tienda = _config.ObtenerConfiguracion().Value?.NombreTienda;
-            await ExportacionPdfApp.CompartirAsync(
+            var destino = await ExportacionPdfApp.ExportarAsync(
                 nombre, ExportadorPdf.ReporteUtilidad(_reporteActual, tienda));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {

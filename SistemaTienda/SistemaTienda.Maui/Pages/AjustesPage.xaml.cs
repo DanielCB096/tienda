@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Storage;
 using SistemaTienda.Application.Services;
@@ -27,6 +28,7 @@ public partial class AjustesPage : ContentPage
         SesionApp sesion, NavegacionApp navegacion, BloqueoSesion bloqueo)
     {
         InitializeComponent();
+        VersionLabel.Text = $"POSale {VersionApp()} · 100 % local, sin conexión a internet.";
         _config = config;
         _respaldos = respaldos;
         _soporte = soporte;
@@ -1013,5 +1015,15 @@ public partial class AjustesPage : ContentPage
             return registro.DatosDespues;
 
         return registro.DatosAntes;
+    }
+
+    /// <summary>Versión tal como se publicó (sin el hash del commit que agrega el compilador).</summary>
+    private static string VersionApp()
+    {
+        var version = typeof(AjustesPage).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion ?? AppInfo.Current.VersionString;
+        var mas = version.IndexOf('+');
+        return mas > 0 ? version[..mas] : version;
     }
 }

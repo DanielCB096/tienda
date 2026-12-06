@@ -393,8 +393,10 @@ public partial class ClientesPage : ContentPage
         try
         {
             var nombre = $"estado-cliente-{_estadoActual.Cliente.Id}-{DateTime.Now:yyyyMMdd-HHmm}.csv";
-            await ExportacionCsvApp.CompartirAsync(
+            var destino = await ExportacionCsvApp.ExportarAsync(
                 nombre, ExportadorCsv.EstadoCuentaCliente(_estadoActual));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {
@@ -419,8 +421,10 @@ public partial class ClientesPage : ContentPage
         {
             var nombre = $"estado-cliente-{_estadoActual.Cliente.Id}-{DateTime.Now:yyyyMMdd-HHmm}.pdf";
             var tienda = _config.ObtenerConfiguracion().Value?.NombreTienda;
-            await ExportacionPdfApp.CompartirAsync(
+            var destino = await ExportacionPdfApp.ExportarAsync(
                 nombre, ExportadorPdf.EstadoCuentaCliente(_estadoActual, tienda));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {

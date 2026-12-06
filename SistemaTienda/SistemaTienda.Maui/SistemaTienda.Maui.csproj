@@ -18,8 +18,8 @@
 		<ApplicationId>com.sistematienda.tienda</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-		<ApplicationVersion>10000</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>10001</ApplicationVersion>
 
 		<WindowsPackageType>None</WindowsPackageType>
 

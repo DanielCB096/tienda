@@ -400,8 +400,10 @@ public partial class ProveedoresPage : ContentPage
         try
         {
             var nombre = $"estado-proveedor-{_estadoActual.Proveedor.Id}-{DateTime.Now:yyyyMMdd-HHmm}.csv";
-            await ExportacionCsvApp.CompartirAsync(
+            var destino = await ExportacionCsvApp.ExportarAsync(
                 nombre, ExportadorCsv.EstadoCuentaProveedor(_estadoActual));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {
@@ -426,8 +428,10 @@ public partial class ProveedoresPage : ContentPage
         {
             var nombre = $"estado-proveedor-{_estadoActual.Proveedor.Id}-{DateTime.Now:yyyyMMdd-HHmm}.pdf";
             var tienda = _config.ObtenerConfiguracion().Value?.NombreTienda;
-            await ExportacionPdfApp.CompartirAsync(
+            var destino = await ExportacionPdfApp.ExportarAsync(
                 nombre, ExportadorPdf.EstadoCuentaProveedor(_estadoActual, tienda));
+            if (destino != null)
+                await DisplayAlertAsync("Reporte guardado", $"Se guardó en:\n{destino}", "Continuar");
         }
         catch (Exception ex)
         {
