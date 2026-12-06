@@ -82,3 +82,10 @@ jobs:
 
       - name: Compilar para Android
         run: dotnet build SistemaTienda/SistemaTienda.Maui/SistemaTienda.Maui.csproj -f net10.0-android --configuration Release
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: posale-android
+          path: SistemaTienda/SistemaTienda.Maui/bin/Release/net10.0-android/*.apk
+          if-no-files-found: error
