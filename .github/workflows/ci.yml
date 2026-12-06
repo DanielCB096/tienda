@@ -84,6 +84,9 @@ jobs:
         run: dotnet build SistemaTienda/SistemaTienda.Maui/SistemaTienda.Maui.csproj -f net10.0-android --configuration Release
 
       - name: Guardar APK
+        # Ojo: este APK sale firmado con la llave de depuracion del runner. Antes de
+        # entregarlo, firmalo con scripts/android-firmar.ps1 (llave estable de POSale);
+        # si no, no se podra actualizar encima sin borrar datos.
         uses: actions/upload-artifact@v4
         with:
           name: posale-android
