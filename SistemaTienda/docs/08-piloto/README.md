@@ -11,6 +11,7 @@ sistema aguanta el mostrador y que el dueño lo adoptaría.
 | [plan-piloto.md](plan-piloto.md) | Alcance, roles, calendario, riesgos y criterios de continuación |
 | [instalacion-y-dia-0.md](instalacion-y-dia-0.md) | Hardware, instalación, configuración inicial y validación del día 0 |
 | [checklist-dia-0.md](checklist-dia-0.md) | Lista imprimible de instalación y arranque |
+| [instalacion-android.md](instalacion-android.md) | Instalar, actualizar y respaldar en tablet o celular Android |
 | [capacitacion.md](capacitacion.md) | Sesiones para dueño y cajeros, ejercicios y evaluación |
 | [tarjeta-cajero.md](tarjeta-cajero.md) | Guía de una página para el mostrador |
 | [guion-30-dias.md](guion-30-dias.md) | Rutina diaria, revisiones semanales y puertas de decisión |

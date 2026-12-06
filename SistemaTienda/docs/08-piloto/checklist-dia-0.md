@@ -5,6 +5,7 @@
 ## Equipo y sistema
 
 - [ ] Windows actualizado y con hora/zona correctas.
+- [ ] En Android: ver `instalacion-android.md` (hora/zona en automático).
 - [ ] Suspensión y apagado automático desactivados.
 - [ ] Antivirus con exclusión de `%LOCALAPPDATA%\SistemaTienda`.
 - [ ] UPS o protección eléctrica conectada.
