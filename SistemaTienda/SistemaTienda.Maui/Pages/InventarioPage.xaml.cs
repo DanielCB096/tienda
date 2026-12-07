@@ -377,43 +377,12 @@ public partial class InventarioPage : ContentPage
         }
 
         _sesion.Aplicar();
-        FileResult? archivo;
-        try
-        {
-            archivo = await FilePicker.Default.PickAsync(new PickOptions
-            {
-                PickerTitle = "Selecciona un archivo CSV o Excel (.xlsx)",
-                FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
-                {
-                    [DevicePlatform.WinUI] = new[] { ".csv", ".xlsx" },
-                    [DevicePlatform.Android] = new[]
-                    {
-                        "text/csv",
-                        "text/comma-separated-values",
-                        "application/csv",
-                        "application/vnd.ms-excel",
-                        "text/plain",
-                        "application/octet-stream",
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    }
-                })
-            });
-        }
-        catch (FeatureNotSupportedException ex)
-        {
-            await DisplayAlertAsync("No se pudo abrir el selector", ex.Message, "Continuar");
-            return;
-        }
-        catch (PermissionException ex)
-        {
-            await DisplayAlertAsync("Sin permiso para leer archivos", ex.Message, "Continuar");
-            return;
-        }
-
-        if (archivo == null)
+        var ruta = await SelectorArchivoImportacion.ElegirAsync(this);
+        if (ruta == null)
             return;
 
-        var extension = Path.GetExtension(archivo.FileName);
+        var nombreArchivo = Path.GetFileName(ruta);
+        var extension = Path.GetExtension(nombreArchivo);
         var esXlsx = extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase);
         if (!esXlsx && !extension.Equals(".csv", StringComparison.OrdinalIgnoreCase))
         {
@@ -425,7 +394,7 @@ public partial class InventarioPage : ContentPage
         ImportarArchivoButton.IsEnabled = false;
         try
         {
-            var contenido = await LeerBytesAsync(archivo);
+            var contenido = await File.ReadAllBytesAsync(ruta);
 
             var vista = await Task.Run(() =>
             {
@@ -481,9 +450,9 @@ public partial class InventarioPage : ContentPage
                 using var memoria = new MemoryStream(contenido);
                 return esXlsx
                     ? _inventario.ImportarProductosXlsx(memoria, _impuestoPredeterminado,
-                        archivo.FileName)
+                        nombreArchivo)
                     : _inventario.ImportarProductosCsv(memoria, _impuestoPredeterminado,
-                        archivo.FileName);
+                        nombreArchivo);
             });
 
             if (resultado.IsError)
@@ -546,14 +515,6 @@ public partial class InventarioPage : ContentPage
     private async Task AbrirLotesAsync()
     {
         await Navigation.PushModalAsync(new ImportacionesPage(_inventario, _sesion));
-    }
-
-    private static async Task<byte[]> LeerBytesAsync(FileResult archivo)
-    {
-        using var stream = await archivo.OpenReadAsync();
-        using var memoria = new MemoryStream();
-        await stream.CopyToAsync(memoria);
-        return memoria.ToArray();
     }
 
     private void AbrirEditorNuevo(string? codigo = null)

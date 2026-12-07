@@ -12,14 +12,31 @@ public sealed class SelectorRespaldoPage : ContentPage
     private readonly Label _rutaLabel;
     private readonly Label _estado;
     private readonly VerticalStackLayout _lista;
+    private readonly string[] _extensiones;
+    private readonly string _prefijo;
+    private readonly string _ayuda;
     private string _carpetaActual;
 
     public Task<string?> Resultado => _resultado.Task;
 
+    /// <summary>Selector de respaldos (.db / .db.stb).</summary>
     public SelectorRespaldoPage()
+        : this("Elegir respaldo",
+              "Abre una carpeta o toca un archivo .db o .db.stb.",
+              new[] { ".db", ".stb" },
+              "Respaldo")
     {
-        Title = "Elegir respaldo";
-        _carpetaActual = CarpetaInicial();
+    }
+
+    /// <summary>Selector genérico: misma pantalla con otras extensiones y textos.</summary>
+    public SelectorRespaldoPage(string titulo, string ayuda, string[] extensiones,
+        string prefijo, string? carpetaInicial = null)
+    {
+        Title = titulo;
+        _extensiones = extensiones;
+        _prefijo = prefijo;
+        _ayuda = ayuda;
+        _carpetaActual = carpetaInicial ?? CarpetaInicial();
 
         _rutaLabel = new Label { FontSize = 13, LineBreakMode = LineBreakMode.MiddleTruncation };
         _estado = new Label
@@ -71,13 +88,13 @@ public sealed class SelectorRespaldoPage : ContentPage
         };
         encabezado.Add(new Label
         {
-            Text = "Elegir respaldo",
+            Text = titulo,
             FontSize = 22,
             FontAttributes = FontAttributes.Bold
         });
         encabezado.Add(new Label
         {
-            Text = "Abre una carpeta o toca un archivo .db o .db.stb.",
+            Text = ayuda,
             FontSize = 13,
             TextColor = Colors.Gray
         });
@@ -156,10 +173,10 @@ public sealed class SelectorRespaldoPage : ContentPage
 
         if (File.Exists(carpeta))
         {
-            if (EsRespaldo(carpeta))
+            if (EsPermitido(carpeta))
                 _ = CerrarAsync(carpeta);
             else
-                MostrarError("Selecciona un archivo .db o .db.stb.");
+                MostrarError(_ayuda);
             return;
         }
 
@@ -187,7 +204,7 @@ public sealed class SelectorRespaldoPage : ContentPage
             }
 
             var archivos = Directory.EnumerateFiles(carpeta)
-                .Where(EsRespaldo)
+                .Where(EsPermitido)
                 .OrderBy(f => Path.GetFileName(f), StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
@@ -195,7 +212,7 @@ public sealed class SelectorRespaldoPage : ContentPage
             {
                 var nombre = Path.GetFileName(archivo);
                 var tamano = new FileInfo(archivo).Length / 1024;
-                var boton = CrearFila($"Respaldo: {nombre} ({tamano} KB)");
+                var boton = CrearFila($"{_prefijo}: {nombre} ({tamano} KB)");
                 boton.Clicked += async (_, _) => await CerrarAsync(archivo);
                 _lista.Add(boton);
             }
@@ -204,7 +221,7 @@ public sealed class SelectorRespaldoPage : ContentPage
             {
                 _lista.Add(new Label
                 {
-                    Text = "Esta carpeta está vacía o no tiene respaldos.",
+                    Text = $"Esta carpeta está vacía o no tiene archivos {string.Join(", ", _extensiones)}.",
                     FontSize = 13,
                     TextColor = Colors.Gray,
                     Margin = new Thickness(4, 8)
@@ -221,11 +238,10 @@ public sealed class SelectorRespaldoPage : ContentPage
         }
     }
 
-    private static bool EsRespaldo(string ruta)
+    private bool EsPermitido(string ruta)
     {
         var extension = Path.GetExtension(ruta);
-        return extension.Equals(".db", StringComparison.OrdinalIgnoreCase) ||
-               extension.Equals(".stb", StringComparison.OrdinalIgnoreCase);
+        return _extensiones.Any(e => extension.Equals(e, StringComparison.OrdinalIgnoreCase));
     }
 
     private static Button CrearFila(string texto)
