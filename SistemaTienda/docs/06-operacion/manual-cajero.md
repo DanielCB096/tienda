@@ -6,7 +6,7 @@
 - **Roles y permisos**:
   - **Dueño/Administrador**: Ve todo, configura impuestos, usuarios, cortes, reportes.
   - **Encargado/Cajero**: Vende, cobra, registra compras, mermas, gastos permitidos, hace corte de caja.
-  - **Empleado básico**: Solo vende, consulta precios y ventas, y reimprime tickets (no puede acceder a configuración, reportes, cortes, mermas, proveedores ni anular ventas).
+  - **Empleado básico**: Solo vende, consulta precios y ventas, y ve el ticket (no puede acceder a configuración, reportes, cortes, mermas, proveedores ni anular ventas).
 
 ## Pantallas Principales
 
@@ -17,7 +17,7 @@
 3. El sistema valida y muestra el tablero (Inicio, Vender, Inventario, Ventas, Clientes, Proveedores, Gastos, Caja, Reportes y Ajustes).
 4. Si el PIN está mal tres veces seguidas, la app bloquea el acceso hasta cerrarla y abrirla de nuevo.
 
-> **Estado de la app (2026-11-21)**: el tablero muestra ventas del día, efectivo esperado del corte, stock bajo y último respaldo. **Vender** registra ventas con carrito, cobros y ticket interno con QR compartible como texto. **Inventario** permite consultar, escanear, dar de alta o editar productos, y registrar entradas, mermas y ajustes según el rol. **Ventas** muestra el detalle de cada venta, permite reimprimir el ticket con su QR y anular la venta completa (solo dueño o encargado). **Clientes** muestra el directorio, permite buscar, dar de alta, abonar al fiado, editar los datos y consultar y exportar el estado de cuenta. **Proveedores** muestra el directorio, permite buscar, dar de alta, pagar el saldo con método e historial (el efectivo genera retiro de caja), editar los datos y consultar y exportar el estado de cuenta. **Gastos** registra el gasto con su origen y resume lo pagado de la caja y lo externo. **Caja** permite cerrar el corte con conteo por billetes y monedas o con el total directo, registrar ingresos y retiros, abonar al fiado y consultar los últimos 20 cortes. **Reportes** muestra la utilidad del periodo con filtros hoy, mes o rango, con ventas, costo, comisión, mermas, gastos y utilidad neta, y permite exportarla a CSV. El desglose del conteo se guarda con el corte y se muestra en el historial. La anulación también sigue disponible en la consola provisional. El manual describe el flujo completo planeado; revisa en cada versión qué partes ya están en la app.
+> **Estado de la app (versión 1.0.2, diciembre 2026)**: el tablero muestra ventas del día, efectivo esperado del corte, stock bajo y último respaldo. **Vender** registra ventas con carrito, cobros y ticket interno con QR compartible como texto. **Inventario** permite consultar, escanear, dar de alta o editar productos, y registrar entradas, mermas y ajustes según el rol. **Ventas** muestra el detalle de cada venta, permite ver el ticket con su QR y anular la venta completa (solo dueño o encargado). **Clientes** muestra el directorio, permite buscar, dar de alta, abonar al fiado, editar los datos y consultar y exportar el estado de cuenta. **Proveedores** muestra el directorio, permite buscar, dar de alta, pagar el saldo con método e historial (el efectivo genera retiro de caja), editar los datos y consultar y exportar el estado de cuenta. **Gastos** registra el gasto con su origen y resume lo pagado de la caja y lo externo. **Caja** permite cerrar el corte con conteo por billetes y monedas o con el total directo, registrar ingresos y retiros, abonar al fiado y consultar los últimos 20 cortes. **Reportes** muestra la utilidad del periodo con filtros hoy, mes o rango, con ventas, costo, comisión, mermas, gastos y utilidad neta, y permite exportarla a CSV. El desglose del conteo se guarda con el corte y se muestra en el historial. Este manual describe lo que incluye la versión 1.0.2.
 
 ### 2. Catálogo / Búsqueda de Producto
 
@@ -25,7 +25,7 @@ Desde esta pantalla el cajero busca qué vender.
 
 - **Buscar por código de barras**: Escanear el código (el lector USB/Bluetooth lo envía como teclado, automáticamente enfoca el campo de búsqueda).
 - **Buscar por nombre**: Teclado aparece, se escriben las primeras letras y el sistema sugiere coincidencias.
-- **Favoritos**: Los productos más vendidos pueden aparecer en una sección "Rápido".
+- **Favoritos**: todavía no existe una sección de rápidos; se busca por nombre o código.
 - **Información mostrada**: Nombre, precio, stock actual, código de barras.
 
 ### 3. Registrar Venta
@@ -52,7 +52,24 @@ Flujo paso a paso:
    - El sistema registra la venta, actualiza inventario (si es que corresponde) y genera el ticket digital.
    - El ticket muestra un QR informativo (no fiscal) y se puede compartir como texto o como imagen PNG con el sistema, o copiar.
 
-**Ver el detalle, reimprimir o anular una venta**
+> **No hay impresión.** En esta versión el ticket es digital: se muestra, se comparte o se copia. No se manda a impresora térmica ni a PDF.
+
+**Tickets en espera**
+
+1. Si el cliente no puede pagar en ese momento, toca **Guardar en espera**.
+2. Escribe una nota para reconocerlo (por ejemplo, "Cliente vuelve") y confirma.
+3. El ticket queda en **En espera**. No aparta stock: el producto sigue a la venta y el stock se valida al cobrar.
+4. **Retomar** lo devuelve al carrito y avisa si algún precio cambió. Sigue en la lista, marcado "Retomado por ti (sin cobrar)", hasta que se cobra.
+5. El máximo es de 10 tickets y se conservan aunque cierres la app.
+
+**Descuentos**
+
+- El botón **%** en un renglón descuenta ese producto; **Descuento a toda la venta** aplica a todos.
+- Se captura como porcentaje o como monto en pesos y el total se recalcula al instante.
+- Solo dueño y encargado con permiso pueden descontar. El empleado no ve esos botones.
+
+
+**Ver el detalle, ver el ticket o anular una venta**
 
 En la pestaña **Ventas**, toca una venta para abrir su detalle con líneas, pagos, comisión y estado:
 

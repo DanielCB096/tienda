@@ -45,9 +45,9 @@ Acceso en la app: pestaña **Inventario**.
 
 #### Importar productos desde CSV o Excel
 
-En **Inventario**, elige **Importar CSV/Excel** y selecciona un archivo `.csv` o `.xlsx`. Solo dueño y encargado tienen acceso. Ambos formatos usan estos encabezados: `CodigoBarras`, `Nombre`, `Costo`, `Precio`; también pueden incluir `Stock`, `StockMinimo`, `Categoria` e `Impuesto`. En CSV, el archivo debe usar UTF-8, comas como separador y comillas dobles para campos con comas. En Excel se lee la primera hoja y la primera fila no vacía como encabezados. Los importes se expresan en pesos con punto decimal (por ejemplo, `12.50`).
+En **Inventario**, elige **Importar CSV/Excel** y selecciona un archivo `.csv` o `.xlsx`. Solo dueño y encargado tienen acceso. En Windows se abre el explorador de la propia app (Descargas, Escritorio, Documentos o una ruta escrita); en Android se abre el selector del sistema. El botón **Plantilla** descarga un CSV con los encabezados correctos. Ambos formatos usan estos encabezados: `CodigoBarras`, `Nombre`, `Costo`, `Precio`; también pueden incluir `Stock`, `StockMinimo`, `Categoria` e `Impuesto`. En CSV, el archivo debe usar UTF-8, comas como separador y comillas dobles para campos con comas. En Excel se lee la primera hoja y la primera fila no vacía como encabezados. Los importes se expresan en pesos con punto decimal (por ejemplo, `12.50`), igual sin importar la región configurada en Windows.
 
-Al terminar, la app muestra cuántos productos se importaron y las filas omitidas con el motivo. Los códigos duplicados en el archivo o ya existentes se omiten; no se reemplazan productos. `Stock` es opcional, vale 0 por defecto y se registra como movimiento inicial; `StockMinimo` vale 5 por defecto; `Impuesto` usa la tasa predeterminada de la tienda si se deja vacío. Las fórmulas de Excel no se calculan y las filas que las contienen se omiten; no se admite el formato antiguo `.xls` ni hay plantillas por giro. Si los encabezados o el archivo no se pueden leer, se cancela todo el archivo sin guardar productos. Las demás reglas están en [modulo-inventario.md](../02-modulos/modulo-inventario.md#importar-productos-desde-csv).
+Antes de guardar se muestra una **vista previa**: filas leídas, cuántas se importarán, cuántas se omitirán y el motivo por número de fila. Si no hay ninguna fila válida, no se guarda nada. Al confirmar, las filas válidas se guardan como un **lote** con número y fecha; si algo salió mal, en **Inventario → Lotes** se puede **revertir** el lote: se devuelve el stock y los productos quedan inactivos, sin borrar el historial. No se revierte un lote que ya tuvo ventas o compras. Los códigos duplicados en el archivo o ya existentes se omiten; no se reemplazan productos. `Stock` es opcional, vale 0 por defecto y se registra como movimiento inicial; `StockMinimo` vale 5 por defecto; `Impuesto` usa la tasa predeterminada de la tienda si se deja vacío. Las fórmulas de Excel no se calculan y las filas que las contienen se omiten; no se admite el formato antiguo `.xls` ni hay plantillas por giro. Si los encabezados o el archivo no se pueden leer, se cancela todo el archivo sin guardar productos. Las demás reglas están en [modulo-inventario.md](../02-modulos/modulo-inventario.md#importar-productos-desde-csv).
 
 ### 3. Registrar Venta
 
@@ -59,7 +59,24 @@ Acceso rápido desde el panel principal o menú.
 - Ver total y cambio (si es efectivo).
 - Generar y mostrar/compartir ticket.
 
-#### Ver el detalle, reimprimir o anular una venta
+#### Descuentos
+
+- **Por producto**: en el carrito, el botón **%** abre el descuento del renglón. Se captura como porcentaje o como monto en pesos; el total se recalcula al instante y el ticket muestra el descuento aplicado.
+- **A toda la venta**: el botón **Descuento a toda la venta** reparte el mismo porcentaje entre todos los productos, o el monto proporcional. No deja porcentajes de 100 % ni montos mayores al subtotal.
+- Solo dueño y encargado con permiso `Aplicar descuento` pueden descontar; el empleado no ve los botones. Cada descuento queda en la bitácora.
+
+#### Tickets en espera
+
+- Si el cliente no puede pagar en ese momento, usa **Guardar en espera** y ponle una nota (por ejemplo, "Cliente vuelve"). El carrito se vacía y el ticket queda en la lista **En espera**.
+- Los tickets en espera **no apartan stock**: el producto sigue disponible para otra venta y el stock se valida al cobrar.
+- Se conservan aunque cierres la app; el máximo es de 10 tickets. Al retomarlo, la app avisa si algún precio cambió y recalcula.
+- Mientras no se cobre, el ticket sigue en la lista con la nota "Retomado por ti (sin cobrar)". Al cobrarlo se cierra y desaparece de la lista.
+
+#### Historial por rango
+
+- En **Ventas** puedes filtrar con **Desde** y **Hasta**, o con los botones **Hoy** y **Este mes**. La lista muestra folio, total, método, hora y estado, con el total cobrado y las anuladas del rango.
+
+
 
 - En **Ventas**, toca una venta para abrir el detalle con folio, fecha, cajero, estado, líneas, pagos, comisión y cliente si fue fiado.
 - **Ver ticket** reabre el ticket con su QR; si la venta está anulada, muestra el sello con usuario, fecha y motivo.
@@ -92,23 +109,14 @@ Acceso en la app: pestaña **Reportes** (visible para dueño, encargado y emplea
 
 ### 6. Configuración
 
-- **Editar configuración**: solo el dueño; nombre, giro, impuesto, comisión, fondo, fiado, límite y días de respaldo.
-- **Usuarios y PIN**: solo el dueño; alta, nombre, rol y PIN con bitácora.
+- **Editar configuración**: solo el dueño; nombre, giro, impuesto predeterminado, comisión de tarjeta, fondo de caja, fiado y su límite, días entre respaldos y minutos de inactividad antes de bloquear. Los cambios quedan en la bitácora.
+- **Usuarios y PIN**: solo el dueño; alta, nombre, rol (dueño, encargado, empleado) y PIN con bitácora. El permiso **Ver costos** se concede a un encargado en concreto; no se hereda por rol.
 - **Auditoría → Ver bitácora**: solo el dueño; últimos 200 movimientos sensibles con usuario, acción, entidad, datos antes/después y motivo; filtros por usuario y acción.
+- **Licencia**: muestra si está en prueba o con licencia perpetua, los días restantes y el botón para cargar un archivo `.poslic`. Si la prueba vence o falta la licencia, la app **avisa pero no bloquea las ventas**.
+- **Respaldo**: última copia verificada, respaldos recientes, crear respaldo ahora, exportarlo a otro lugar, restaurar desde archivo o desde la lista, activar el cifrado con clave, paquete de soporte, copiar la ruta y abrir la carpeta.
+- **Cerrar sesión** y bloqueo automático por inactividad.
 
-Acceso restringido (PIN de admin). Opciones:
-
-En la app, el dueño entra a **Ajustes → Editar configuración** para cambiar estos datos después del asistente inicial; los cambios quedan en la bitácora.
-
-- **Nombre y giro de la tienda**.
-- **Impuestos**: Configurar tasas (16% IVA, 0%, exento) por producto o por defecto.
-- **Métodos de pago**: Activar/desactivar Efectivo, Tarjeta, Mixto, Fiado.
-- **Comisión de tarjeta**: % configurado.
-- **Límites de crédito**: Si el fiado está activado, configurar límite por cliente (o "sin límite").
-- **Configuración de respaldo**: Intervalo automático (ninguno, cada día, cada 5 ventas).
-- **Usuarios y permisos**: Agregar nuevos usuarios y asignar PINs (Rol: Dueño, Encargado, Empleado).
-- **Gastos recurrentes**: Configurar cargos periódicos (renta, sueldo, servicios).
-- **Llave maestra** (opcional): Para cifrar respaldos.
+Los métodos de pago (efectivo, tarjeta, mixto y fiado) están siempre disponibles; no se activan ni desactivan desde aquí. No hay cargos recurrentes ni tasas de impuesto por producto: el impuesto es un porcentaje predeterminado de la tienda, que cada producto puede ajustar al editarlo.
 
 ### 7. Clientes (si fiado activado)
 
