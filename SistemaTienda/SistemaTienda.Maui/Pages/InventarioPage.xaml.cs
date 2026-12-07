@@ -80,6 +80,11 @@ public partial class InventarioPage : ContentPage
         _puedeAjuste = AutorizacionService.Puede(usuario, PermisoSistema.AjustarInventario);
         _puedeDesactivar = AutorizacionService.Puede(usuario, PermisoSistema.DesactivarProducto);
         var puedeConsultar = AutorizacionService.Puede(usuario, PermisoSistema.Consultar);
+        var verCostos = AutorizacionService.Puede(usuario, PermisoSistema.VerCostos);
+
+        PanelValorizado.IsVisible = verCostos;
+        PanelDetalleCosto.IsVisible = verCostos;
+        PanelDetalleValor.IsVisible = verCostos;
 
         ImportarArchivoButton.IsVisible = _puedeEditar;
         PlantillaButton.IsVisible = _puedeEditar;

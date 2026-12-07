@@ -55,7 +55,7 @@
                         <Label x:Name="StockBajoLabel" Text="0" FontSize="20" FontAttributes="Bold"
                                TextColor="#2E6B4F" />
                     </VerticalStackLayout>
-                    <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="0">
+                    <VerticalStackLayout x:Name="PanelValorizado" Grid.Row="1" Grid.ColumnSpan="2" Spacing="0">
                         <Label Text="VALORIZADO DEL INVENTARIO" Style="{StaticResource EtiquetaSeccion}" />
                         <Label x:Name="ValorizadoLabel" Text="$0.00" FontSize="20" FontAttributes="Bold" />
                     </VerticalStackLayout>
@@ -189,7 +189,7 @@
                         <VerticalStackLayout x:Name="VistaDetalle" Spacing="10">
                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
                                   ColumnSpacing="12" RowSpacing="8">
-                                <VerticalStackLayout Spacing="0">
+                                <VerticalStackLayout x:Name="PanelDetalleCosto" Spacing="0">
                                     <Label Text="COSTO" Style="{StaticResource EtiquetaSeccion}" />
                                     <Label x:Name="DetalleCostoLabel" FontAttributes="Bold" />
                                 </VerticalStackLayout>
@@ -209,7 +209,7 @@
                                     <Label Text="IMPUESTO" Style="{StaticResource EtiquetaSeccion}" />
                                     <Label x:Name="DetalleImpuestoLabel" FontAttributes="Bold" />
                                 </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="0">
+                                <VerticalStackLayout x:Name="PanelDetalleValor" Grid.Row="2" Grid.Column="1" Spacing="0">
                                     <Label Text="VALOR EN INVENTARIO" Style="{StaticResource EtiquetaSeccion}" />
                                     <Label x:Name="DetalleValorLabel" FontAttributes="Bold" />
                                 </VerticalStackLayout>
