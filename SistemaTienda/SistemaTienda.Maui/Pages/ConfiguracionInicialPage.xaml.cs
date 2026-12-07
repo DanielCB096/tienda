@@ -229,10 +229,9 @@ public partial class ConfiguracionInicialPage : ContentPage
 
     private static bool LeerDecimal(string? texto, out decimal valor)
     {
-        var limpio = (texto ?? string.Empty).Trim();
-        return decimal.TryParse(limpio, NumberStyles.Number, CultureInfo.CurrentCulture, out valor) ||
-               decimal.TryParse(limpio, NumberStyles.Number, CultureInfo.InvariantCulture, out valor) ||
-               decimal.TryParse(limpio.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out valor);
+        var leido = NumeroUsuario.LeerDecimal(texto);
+        valor = leido ?? 0m;
+        return leido.HasValue;
     }
 
     private void MostrarError(string mensaje)
